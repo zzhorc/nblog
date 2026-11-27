@@ -116,6 +116,28 @@ pnpm dev
 
 `NEXT_PUBLIC_SITE_CONFIG` 可传入同结构 JSON 来覆盖 `site.config.ts`。它会暴露给浏览器，不能放密码、Token 或私有 URL。
 
+### 悬浮打赏
+
+在 `site.config.ts` 的 `donation` 中配置收款方式后，全站右侧中间显示打赏按钮。面板支持爱发电和 USDC 收款码，也可以只配置其中一种。
+
+将收款二维码原图放入 `public/donation/`，然后填写：
+
+```ts
+donation: {
+  afdian: {
+    qrCode: '/donation/afdian.png',
+    url: 'https://afdian.com/a/你的主页'
+  },
+  usdc: {
+    qrCode: '/donation/usdc.png',
+    address: '你的收款地址',
+    network: '你的收款网络'
+  }
+}
+```
+
+爱发电使用创作者主页分享码，主页链接可以省略。赞助方式以爱发电页面为准。USDC 填写地址码、地址及网络，金额由读者在钱包里输入。未配置收款方式时隐藏入口。
+
 ## Notion 配置与关键属性
 
 将根页面或数据库连接到 Notion 集成即可，源内容可以保持私有。只读取配置根目录内的文章，不搜索集成可访问的其他页面。官方 API 数据源转换为站点图库视图，按 `order` 数字升序排列（缺失时按最后编辑时间降序），不读取 Notion 网页端的视图布局和筛选。搜索按站内文章标题匹配。引用其他位置的同步块会显示提示，请使用站点内的原始同步块。

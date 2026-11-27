@@ -45,7 +45,7 @@
     "ky": "^1.8.1",
     "lqip-modern": "^2.2.1",
     "memoize": "10.2.0",
-    "next": "^16.4.2",
+    "next": "^16.4.6",
     "normalize-url": "8.1.1",
     "notion-client": "7.7.0",
     "notion-types": "7.7.0",
@@ -65,7 +65,7 @@
   },
   "devDependencies": {
     "@fisch0920/config": "^1.2.1",
-    "@next/bundle-analyzer": "^16.4.2",
+    "@next/bundle-analyzer": "^16.4.6",
     "@types/node": "^24.5.2",
     "@types/prismjs": "^1.26.5",
     "@types/react": "^19.1.13",

@@ -47,6 +47,19 @@ export default siteConfig({
   // environment variables. see the readme for more info
   isRedisEnabled: false,
 
+  donation: {
+    afdian: {
+      qrCode: '/donation/afdian.png',
+      url: 'https://afdian.com/a/3r1cc'
+    },
+    usdc: {
+      qrCode: '/donation/usdc.png',
+      address: '7R99NBuh77Rr9vEVaBEirAfrzZjVXe4ZqB3NrcA9EDbq',
+      network: 'Solana (SOL)',
+      note: '此地址为 Bybit 充值地址，请在转账前确认最低充值金额。'
+    }
+  },
+
   // map of notion page IDs to URL paths (optional)
   // any pages defined here will override their default URL paths
   // example:

@@ -12,7 +12,7 @@ import {
   getRequiredSiteConfig,
   getSiteConfig
 } from './get-config-value'
-import { type NavigationLink } from './site-config'
+import { type DonationConfig, type NavigationLink } from './site-config'
 import {
   type NavigationStyle,
   type PageUrlOverridesInverseMap,
@@ -69,6 +69,7 @@ export const author: string = getRequiredSiteConfig('author')
 export const domain: string = getRequiredSiteConfig('domain')
 export const description: string = getSiteConfig('description', 'Notion Blog')
 export const language: string = getSiteConfig('language', 'en')
+export const donation: DonationConfig = getSiteConfig('donation', {})
 
 // social accounts
 export const twitter: string | undefined = getSiteConfig('twitter')

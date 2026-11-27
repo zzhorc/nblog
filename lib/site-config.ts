@@ -25,6 +25,7 @@ export interface SiteConfig {
 
   isRedisEnabled?: boolean
   isSearchEnabled?: boolean
+  donation?: DonationConfig
 
   includeNotionIdInUrls?: boolean
   pageUrlOverrides?: types.PageUrlOverridesMap | null
@@ -32,6 +33,19 @@ export interface SiteConfig {
 
   navigationStyle?: types.NavigationStyle
   navigationLinks?: Array<NavigationLink>
+}
+
+export interface DonationConfig {
+  afdian?: {
+    qrCode: string
+    url?: string
+  }
+  usdc?: {
+    qrCode: string
+    address: string
+    network: string
+    note?: string
+  }
 }
 
 export interface NavigationLink {
