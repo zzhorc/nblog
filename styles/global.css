@@ -37,6 +37,13 @@ body {
   overflow-x: hidden;
 }
 
+@media (max-width: 720px) {
+  #__next:has([data-floating-donation]) {
+    --donation-dock-height: calc(56px + max(24px, env(safe-area-inset-bottom)));
+    padding-bottom: var(--donation-dock-height);
+  }
+}
+
 .static-tweet blockquote {
   margin: 0;
   margin-block-start: 0;

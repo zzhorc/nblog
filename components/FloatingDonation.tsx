@@ -61,7 +61,7 @@ export function FloatingDonation() {
   }
 
   return (
-    <div ref={rootRef} className={styles.root}>
+    <div ref={rootRef} className={styles.root} data-floating-donation>
       {open && (
         <section
           id={panelId}

@@ -87,6 +87,7 @@ export function FloatingTableOfContents({
           id={panelId}
           className={styles.panel}
           aria-label='文章目录'
+          data-floating-toc-panel
           onPointerMove={resetTimer}
           onPointerDown={clearTimer}
           onPointerUp={resetTimer}
