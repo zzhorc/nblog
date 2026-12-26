@@ -14,6 +14,10 @@
   font-display: swap;
 }
 
+:root {
+  --bg-color: #f5f0e6;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -30,6 +34,7 @@ html {
 }
 
 body {
+  background-color: var(--bg-color);
   --notion-font: 'LXGW WenKai', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
     'Droid Sans', 'Helvetica Neue', 'Noto Sans', sans-serif;
