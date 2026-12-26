@@ -13,6 +13,7 @@ import { isPreviewImageSupportEnabled, rootNotionPageId } from './config'
 import { getTweetsMap } from './get-tweets'
 import { NotionApiError, notionList, notionRequest } from './notion-api'
 import {
+  articlePropertyVisibility,
   baseBlock,
   contentBlock,
   fileUrl,
@@ -139,29 +140,7 @@ async function loadDatabase(databaseId: string, data: SiteData): Promise<void> {
         ]
       )
     )
-    const internalFields = new Set([
-      'title',
-      'hidden',
-      '隐藏',
-      'password',
-      '密码',
-      'slug',
-      'order',
-      'html 文件',
-      '渲染模式',
-      '全屏展示'
-    ])
-    const fields = Object.entries(schema)
-    const hiddenFields = fields
-      .filter(([, field]) => internalFields.has(field.name.toLowerCase()))
-      .map(([property]) => ({ property, visibility: 'hide' }))
-    const galleryFields = fields
-      .filter(
-        ([, field]) =>
-          !internalFields.has(field.name.toLowerCase()) &&
-          field.type !== 'created_time'
-      )
-      .map(([property]) => ({ property, visible: true }))
+    const { hiddenFields, galleryFields } = articlePropertyVisibility(schema)
     data.recordMap.collection[collectionId] = {
       role: 'reader',
       value: {

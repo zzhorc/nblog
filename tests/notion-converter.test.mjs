@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { contentBlock, pageBlock, richText } from '../lib/notion-converter.ts'
+import {
+  articlePropertyVisibility,
+  contentBlock,
+  pageBlock,
+  richText
+} from '../lib/notion-converter.ts'
 
 const source = { id: 'block-id', created_time: '2026-01-01T00:00:00Z' }
 
@@ -89,4 +94,57 @@ test('unsupported blocks produce a visible placeholder', () => {
   const block = contentBlock({ ...source, type: 'unsupported' }, 'parent')
   assert.equal(block.type, 'text')
   assert.ok(block.properties.title[0][0].includes('暂不受'))
+})
+
+test('article and gallery use the same four metadata fields, with no backend fields', () => {
+  const schema = {
+    title: { name: '文章标题', type: 'title' },
+    sort: { name: 'order', type: 'number' },
+    private: { name: 'Hidden', type: 'checkbox' },
+    hidden: { name: '隐藏', type: 'checkbox' },
+    note: { name: '内部备注', type: 'text' },
+    slug: { name: 'slug', type: 'text' },
+    mode: { name: '渲染模式', type: 'select' },
+    summary: { name: ' Summary ', type: 'text' },
+    tags: { name: '标签', type: 'multi_select' },
+    category: { name: 'Catagory', type: 'select' },
+    time: { name: '修订记录', type: 'last_edited_time' },
+    duplicate: { name: '最后编辑时间', type: 'date' }
+  }
+  const { galleryFields, hiddenFields } = articlePropertyVisibility(schema)
+  const visible = ['summary', 'tags', 'category', 'time']
+  assert.deepEqual(
+    galleryFields.map((field) => field.property),
+    visible
+  )
+  assert.deepEqual(
+    Object.keys(schema).filter(
+      (id) =>
+        !hiddenFields.some(
+          (field) => field.property === id && field.visibility === 'hide'
+        )
+    ),
+    visible
+  )
+})
+
+test('article metadata supports bilingual aliases and ignores unknown fields', () => {
+  for (const names of [
+    ['摘要', 'Tags', '分类', 'Last edited time'],
+    ['简介', '标签', 'Category', '最后编辑时间'],
+    ['Summary', 'tag', 'catagory', 'last_edited_time']
+  ]) {
+    const fields = Object.fromEntries(
+      [...names, 'Order', 'new property'].map((name) => [
+        name,
+        { name, type: 'text' }
+      ])
+    )
+    assert.deepEqual(
+      articlePropertyVisibility(fields).galleryFields.map(
+        (field) => field.property
+      ),
+      names
+    )
+  }
 })

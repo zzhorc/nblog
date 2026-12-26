@@ -1,5 +1,53 @@
 import type { Block, Decoration } from 'notion-types'
 
+// Only article metadata is displayed. Keep the complete schema for routing,
+// filtering, sorting and access checks.
+const articleFieldNames = [
+  ['summary', '摘要', '简介', '概要'],
+  ['tags', 'tag', '标签'],
+  ['category', 'catagory', 'categories', '分类', '类别'],
+  [
+    'lasteditedtime',
+    'lastedited',
+    'lastupdated',
+    'updatedat',
+    '最后编辑时间',
+    '最后修改时间',
+    '最后更新时间',
+    '更新时间'
+  ]
+]
+
+export function articlePropertyVisibility(
+  schema: Record<string, { name: string; type: string }>
+) {
+  const fields = Object.entries(schema)
+  const byName = new Map<string, string>()
+  for (const [id, field] of fields) {
+    if (field.type === 'title') continue
+    const name = field.name.toLowerCase().replaceAll(/[\s_-]/g, '')
+    if (!byName.has(name)) byName.set(name, id)
+  }
+
+  // Prefer the built-in timestamp even if the column has been renamed.
+  const edited = fields.find(([, field]) => field.type === 'last_edited_time')
+  if (edited) byName.set('lasteditedtime', edited[0])
+  const visible = new Set<string>()
+  for (const aliases of articleFieldNames) {
+    const name = aliases.find((alias) => byName.has(alias))
+    if (name) visible.add(byName.get(name)!)
+  }
+
+  return {
+    hiddenFields: fields
+      .filter(([id]) => !visible.has(id))
+      .map(([property]) => ({ property, visibility: 'hide' })),
+    galleryFields: fields
+      .filter(([id]) => visible.has(id))
+      .map(([property]) => ({ property, visible: true }))
+  }
+}
+
 // The official API uses rich-text objects; react-notion-x uses decorations.
 export function richText(items: any[] = []): Decoration[] {
   return items.map((item) => {
