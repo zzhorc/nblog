@@ -12,6 +12,18 @@ export interface HtmlArticleProps {
   fullscreen?: boolean
 }
 
+// Sandboxed documents have an opaque origin. Send only the available dimensions.
+function sendViewport(frame: HTMLIFrameElement) {
+  frame.contentWindow?.postMessage(
+    {
+      type: 'nblog:viewport',
+      width: frame.clientWidth,
+      height: frame.clientHeight
+    },
+    '*'
+  )
+}
+
 export function HtmlArticle({
   pageId,
   title,
@@ -21,6 +33,15 @@ export function HtmlArticle({
   const [html, setHtml] = React.useState(unlockedHtml)
   const [attempt, retry] = React.useReducer((n) => n + 1, 0)
   const [expanded, setExpanded] = React.useState(false)
+  const frameRef = React.useRef<HTMLIFrameElement>(null)
+
+  React.useEffect(() => {
+    const frame = frameRef.current
+    if (!frame || !fullscreen) return
+    const observer = new ResizeObserver(() => sendViewport(frame))
+    observer.observe(frame)
+    return () => observer.disconnect()
+  }, [html, fullscreen])
 
   React.useEffect(() => {
     if (unlockedHtml !== undefined) return
@@ -58,6 +79,12 @@ export function HtmlArticle({
       )}
       {html ? (
         <iframe
+          ref={frameRef}
+          onLoad={
+            fullscreen
+              ? (event) => sendViewport(event.currentTarget)
+              : undefined
+          }
           title={title}
           sandbox={
             htmlNavigationPageIds.includes(pageId)
