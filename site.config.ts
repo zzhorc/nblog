@@ -34,6 +34,9 @@ export default siteConfig({
   // mastodon: '#', // optional mastodon profile URL, provides link verification
   newsletter: 'mailto:zeoihoucheng@gmail.com', // optional newsletter URL
   photography: 'https://zzh.pics',
+
+  // Only reviewed HTML articles may navigate the tab on a user gesture.
+  htmlNavigationPageIds: ['442d4cd6-1e26-81a5-aba5-e28e9828ac13'],
   // youtube: '#', // optional youtube channel name or `channel/UCGbXXXXXXXXXXXXXXXXXXXXXX`
 
   // default notion icon and cover images for site-wide consistency (optional)

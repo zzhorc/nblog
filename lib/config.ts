@@ -69,6 +69,10 @@ export const author: string = getRequiredSiteConfig('author')
 export const domain: string = getRequiredSiteConfig('domain')
 export const description: string = getSiteConfig('description', 'Notion Blog')
 export const language: string = getSiteConfig('language', 'en')
+export const htmlNavigationPageIds: string[] = getSiteConfig(
+  'htmlNavigationPageIds',
+  []
+)
 export const donation: DonationConfig = getSiteConfig('donation', {})
 
 // social accounts

@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import { api } from '@/lib/config'
+import { api, htmlNavigationPageIds } from '@/lib/config'
 import { sandboxDocument } from '@/lib/html-article'
 
 import styles from './HtmlArticle.module.css'
@@ -59,7 +59,11 @@ export function HtmlArticle({
       {html ? (
         <iframe
           title={title}
-          sandbox='allow-scripts'
+          sandbox={
+            htmlNavigationPageIds.includes(pageId)
+              ? 'allow-scripts allow-top-navigation-by-user-activation'
+              : 'allow-scripts'
+          }
           referrerPolicy='no-referrer'
           srcDoc={sandboxDocument(html)}
         />
