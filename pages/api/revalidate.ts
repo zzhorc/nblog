@@ -1,4 +1,3 @@
-
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 import { revalidateToken } from '@/lib/config'

@@ -16,6 +16,26 @@
 
 :root {
   --bg-color: #f5f0e6;
+  --fg-color: #282621;
+  --ink: #191815;
+  --muted: #68645c;
+  --accent: #a4472b;
+  --paper: #faf8f2;
+  --rule: rgb(64 48 28 / 16%);
+  --ui-font: system-ui, "PingFang SC", sans-serif;
+  --heading-font: Georgia, "LXGW WenKai", serif;
+}
+
+.dark-mode {
+  --ink: var(--fg-color);
+  --muted: #c5c3bc;
+  --accent: #efab90;
+  --paper: #363c40;
+  --rule: rgb(255 255 255 / 16%);
+}
+
+:focus-visible {
+  outline-color: var(--accent);
 }
 
 * {

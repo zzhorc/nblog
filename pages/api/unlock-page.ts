@@ -5,7 +5,9 @@ import { getPageProperty, parsePageId } from 'notion-utils'
 
 import * as acl from '@/lib/acl'
 import { site } from '@/lib/config'
-import { getPage, getPageMetadata } from '@/lib/notion'
+import { articleMode } from '@/lib/html-article'
+import { downloadHtml } from '@/lib/html-file'
+import { getFreshArticle, getPage } from '@/lib/notion'
 import {
   getPagePassword,
   getRootPageBlock,
@@ -61,7 +63,7 @@ export default async function unlockPage(
 
   try {
     const startedAt = performance.now()
-    const metadata = await getPageMetadata(pageId, { refresh: true })
+    const { metadata, files } = await getFreshArticle(pageId)
     const metadataReadyAt = performance.now()
     res.setHeader(
       'Server-Timing',
@@ -96,7 +98,9 @@ export default async function unlockPage(
       })
     }
 
-    const recordMap = await getPage(pageId, { metadata })
+    const mode = articleMode(block, metadata)
+    const recordMap =
+      mode === 'HTML' ? metadata : await getPage(pageId, { metadata })
     const contentReadyAt = performance.now()
     await clearPasswordFailures(req, pageId)
     const safeRecordMap = sanitizeRecordMap(recordMap, {
@@ -110,7 +114,8 @@ export default async function unlockPage(
         `sanitize;dur=${(performance.now() - contentReadyAt).toFixed(1)}`
       ].join(', ')
     )
-    return res.status(200).json({ recordMap: safeRecordMap })
+    const html = mode ? await downloadHtml(files).catch(() => null) : undefined
+    return res.status(200).json({ recordMap: safeRecordMap, html })
   } catch (err) {
     console.error('unlock page error', pageId, err)
     return res.status(500).json({ message: '暂时无法验证，请稍后再试' })

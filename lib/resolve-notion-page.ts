@@ -8,6 +8,7 @@ import { environment, pageUrlAdditions, pageUrlOverrides, site } from './config'
 import { db } from './db'
 import { getCanonicalPageId } from './get-canonical-page-id'
 import { getSiteMap } from './get-site-map'
+import { articleMode } from './html-article'
 import { getPage, getPageMetadata } from './notion'
 import {
   createLockedRecordMap,
@@ -117,5 +118,11 @@ export async function resolveNotionPage(
 
 async function getDisplayRecordMap(pageId: string) {
   const metadata = await getPageMetadata(pageId)
-  return getPagePassword(metadata, pageId) ? metadata : getPage(pageId)
+  const root = Object.values(metadata.block)[0]?.value
+  if (
+    getPagePassword(metadata, pageId) ||
+    (root && articleMode(root, metadata) === 'HTML')
+  )
+    return metadata
+  return getPage(pageId, { metadata })
 }

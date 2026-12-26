@@ -6,6 +6,7 @@ import RSS from 'rss'
 
 import * as config from '@/lib/config'
 import { getSiteMap } from '@/lib/get-site-map'
+import { articleMode } from '@/lib/html-article'
 import { getCanonicalPageUrl } from '@/lib/map-page-url'
 import { getPage } from '@/lib/notion'
 import { notionBlocksToHtml } from '@/lib/notion-to-html'
@@ -96,14 +97,16 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
         const title = getBlockTitle(block, metadataRecordMap) || config.name
         const description =
           getPageProperty<string>('Description', block, metadataRecordMap) ||
+          getPageProperty<string>('summary', block, metadataRecordMap) ||
           config.description
         const url = getCanonicalPageUrl(config.site, metadataRecordMap)(pageId)
         if (!url) return undefined
 
         const protectedArticle = isPasswordProtected(metadataRecordMap, pageId)
-        const fullContent = protectedArticle
-          ? description
-          : notionBlocksToHtml(await getPage(pageId), pageId)
+        const fullContent =
+          protectedArticle || articleMode(block, metadataRecordMap)
+            ? description
+            : notionBlocksToHtml(await getPage(pageId), pageId)
 
         return {
           title,

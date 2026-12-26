@@ -57,10 +57,12 @@ export function pageBlock(page: any): Block {
   const block = baseBlock(page, 'page', parentId)
   if (page.parent?.data_source_id) block.parent_table = 'collection'
   block.properties = Object.fromEntries(
-    Object.values(page.properties || {}).map((property: any) => [
-      decodeURIComponent(property.id),
-      propertyValue(property)
-    ])
+    Object.entries(page.properties || {})
+      .filter(([name]) => name !== 'HTML 文件')
+      .map(([, property]: [string, any]) => [
+        decodeURIComponent(property.id),
+        propertyValue(property)
+      ])
   )
   block.format = {
     page_icon: iconUrl(page.icon) || '',

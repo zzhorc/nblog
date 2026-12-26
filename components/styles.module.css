@@ -1,3 +1,22 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 clamp(14px, 2vw, 19px) var(--heading-font);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.brand img {
+  border-radius: 50%;
+}
+
+@media (max-width: 360px) {
+  .brand img {
+    display: none;
+  }
+}
+
 @keyframes spinner {
   to {
     transform: rotate(360deg);
@@ -248,7 +267,7 @@
 }
 
 .collectionFilterTriggerActive {
-  color: #2383e2;
+  color: var(--accent);
 }
 
 .collectionFilterCount {
@@ -262,7 +281,7 @@
   place-items: center;
   border: 2px solid var(--bg-color);
   border-radius: 999px;
-  background: #2383e2;
+  background: #a4472b;
   color: #f7f8fa;
   font-family: ui-sans-serif, system-ui, sans-serif;
   font-size: 9px;
@@ -282,7 +301,7 @@
     0 18px 48px rgba(15, 15, 15, 0.14),
     0 2px 8px rgba(15, 15, 15, 0.08);
   color: var(--fg-color);
-  font-family: var(--notion-font);
+  font-family: var(--ui-font);
   text-align: left;
 }
 
@@ -317,7 +336,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #2383e2;
+  color: var(--accent);
   cursor: pointer;
   font: inherit;
   font-size: 13px;
@@ -381,8 +400,8 @@
 }
 
 .collectionFilterSearch:focus-within {
-  border-color: rgba(35, 131, 226, 0.65);
-  box-shadow: 0 0 0 2px rgba(35, 131, 226, 0.14);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .collectionFilterSearch svg {
@@ -484,7 +503,7 @@
   width: 20px;
   height: 20px;
   place-items: center;
-  color: #2383e2;
+  color: var(--accent);
 }
 
 .collectionFilterOptionCheck svg {

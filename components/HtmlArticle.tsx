@@ -1,0 +1,79 @@
+import * as React from 'react'
+
+import { api } from '@/lib/config'
+import { sandboxDocument } from '@/lib/html-article'
+
+import styles from './HtmlArticle.module.css'
+
+export interface HtmlArticleProps {
+  pageId: string
+  title: string
+  unlockedHtml?: string | null
+  fullscreen?: boolean
+}
+
+export function HtmlArticle({
+  pageId,
+  title,
+  unlockedHtml,
+  fullscreen
+}: HtmlArticleProps) {
+  const [html, setHtml] = React.useState(unlockedHtml)
+  const [attempt, retry] = React.useReducer((n) => n + 1, 0)
+  const [expanded, setExpanded] = React.useState(false)
+
+  React.useEffect(() => {
+    if (unlockedHtml !== undefined) return
+    const controller = new AbortController()
+    setHtml(undefined)
+    fetch(`${api.htmlArticle}?id=${encodeURIComponent(pageId)}`, {
+      signal: controller.signal
+    })
+      .then(async (response) =>
+        response.ok ? ((await response.json()) as { html: string }).html : null
+      )
+      .then((value) => {
+        if (!controller.signal.aborted) setHtml(value || null)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setHtml(null)
+      })
+    return () => controller.abort()
+  }, [pageId, unlockedHtml, attempt])
+
+  return (
+    <section
+      className={styles.article}
+      data-expanded={expanded || fullscreen || undefined}
+    >
+      {!fullscreen && html && (
+        <button
+          className={styles.expand}
+          type='button'
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? '退出全屏' : '全屏阅读'}
+        </button>
+      )}
+      {html ? (
+        <iframe
+          title={title}
+          sandbox='allow-scripts'
+          referrerPolicy='no-referrer'
+          srcDoc={sandboxDocument(html)}
+        />
+      ) : (
+        <p role='status'>
+          {html === undefined ? '正在加载网页…' : '网页暂时无法加载。'}
+          {html === null && unlockedHtml === undefined && (
+            <button type='button' onClick={retry}>
+              重试
+            </button>
+          )}
+          {html === null && <a href='/'>返回首页</a>}
+        </p>
+      )}
+    </section>
+  )
+}

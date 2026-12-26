@@ -6,6 +6,7 @@ import { type ExtendedRecordMap } from '@/lib/types'
 import styles from './PasswordGate.module.css'
 
 interface UnlockResponse {
+  html?: string | null
   recordMap?: ExtendedRecordMap
   message?: string
   retryAfter?: number
@@ -18,7 +19,7 @@ export function PasswordGate({
   onUnlock
 }: {
   pageId: string
-  onUnlock: (recordMap: ExtendedRecordMap) => void
+  onUnlock: (recordMap: ExtendedRecordMap, html?: string | null) => void
 }) {
   const [password, setPassword] = React.useState('')
   const [message, setMessage] = React.useState('')
@@ -62,7 +63,7 @@ export function PasswordGate({
       const result = (await response.json()) as UnlockResponse
 
       if (response.ok && result.recordMap) {
-        onUnlock(result.recordMap)
+        onUnlock(result.recordMap, result.html)
         setPassword('')
         return
       }

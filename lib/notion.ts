@@ -139,6 +139,29 @@ async function loadDatabase(databaseId: string, data: SiteData): Promise<void> {
         ]
       )
     )
+    const internalFields = new Set([
+      'title',
+      'hidden',
+      '隐藏',
+      'password',
+      '密码',
+      'slug',
+      'order',
+      'html 文件',
+      '渲染模式',
+      '全屏展示'
+    ])
+    const fields = Object.entries(schema)
+    const hiddenFields = fields
+      .filter(([, field]) => internalFields.has(field.name.toLowerCase()))
+      .map(([property]) => ({ property, visibility: 'hide' }))
+    const galleryFields = fields
+      .filter(
+        ([, field]) =>
+          !internalFields.has(field.name.toLowerCase()) &&
+          field.type !== 'created_time'
+      )
+      .map(([property]) => ({ property, visible: true }))
     data.recordMap.collection[collectionId] = {
       role: 'reader',
       value: {
@@ -146,6 +169,7 @@ async function loadDatabase(databaseId: string, data: SiteData): Promise<void> {
         version: 1,
         name: richText(source.title || database.title),
         schema,
+        format: { property_visibility: hiddenFields },
         icon: iconUrl(database.icon) || '',
         parent_id: databaseId,
         parent_table: 'block',
@@ -153,20 +177,6 @@ async function loadDatabase(databaseId: string, data: SiteData): Promise<void> {
         copied_from: ''
       } as any
     }
-    const properties = Object.entries(schema).map(([property, field]) => ({
-      property,
-      visible:
-        ![
-          'title',
-          'hidden',
-          '隐藏',
-          'password',
-          '密码',
-          'slug',
-          'order'
-        ].includes(field.name.toLowerCase()) &&
-        !['created_time', 'last_edited_time'].includes(field.type)
-    }))
     data.recordMap.collection_view[collectionViewId] = {
       role: 'reader',
       value: {
@@ -181,7 +191,7 @@ async function loadDatabase(databaseId: string, data: SiteData): Promise<void> {
         format: {
           gallery_cover: { type: 'page_cover' },
           gallery_cover_size: 'medium',
-          gallery_properties: properties.filter((property) => property.visible)
+          gallery_properties: galleryFields
         }
       } as any
     }
@@ -235,27 +245,30 @@ function metadataMap(data: SiteData, pageId: string): ExtendedRecordMap {
 }
 
 export async function getPageMetadata(
-  pageId: string,
-  { refresh = false }: { refresh?: boolean } = {}
+  pageId: string
 ): Promise<ExtendedRecordMap> {
+  return metadataMap(await getSiteData(), normalizeId(pageId))
+}
+
+// Keep the signed attachment URLs out of all serialized record maps.
+export async function getFreshArticle(pageId: string) {
   const data = await getSiteData()
   const id = normalizeId(pageId)
   const recordMap = metadataMap(data, id)
-  if (refresh && !data.databaseIds.has(id)) {
-    const page = await notionRequest(`pages/${id}`)
-    const parent = page.parent?.data_source_id || page.parent?.page_id
-    if (
-      id !== normalizeId(rootNotionPageId) &&
-      !data.recordMap.collection[parent] &&
-      !data.pageIds.has(parent)
-    ) {
-      throw new NotionApiError(404, 'page_outside_site')
-    }
-    if (page.archived || page.in_trash)
-      throw new NotionApiError(404, 'page_archived')
-    recordMap.block[id] = { role: 'reader', value: pageBlock(page) }
+  if (data.databaseIds.has(id)) throw new NotionApiError(404, 'not_article')
+  const page = await notionRequest(`pages/${id}`)
+  const parent = page.parent?.data_source_id || page.parent?.page_id
+  if (
+    id !== normalizeId(rootNotionPageId) &&
+    !data.recordMap.collection[parent] &&
+    !data.pageIds.has(parent)
+  ) {
+    throw new NotionApiError(404, 'page_outside_site')
   }
-  return recordMap
+  if (page.archived || page.in_trash)
+    throw new NotionApiError(404, 'page_archived')
+  recordMap.block[id] = { role: 'reader', value: pageBlock(page) }
+  return { metadata: recordMap, files: page.properties?.['HTML 文件']?.files }
 }
 
 export async function getSitePageMaps(): Promise<

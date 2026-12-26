@@ -173,6 +173,7 @@ export const apiBaseUrl = `/api`
 export const api = {
   searchNotion: `${apiBaseUrl}/search-notion`,
   getSocialImage: `${apiBaseUrl}/social-image`,
+  htmlArticle: `${apiBaseUrl}/html-article`,
   unlockPage: `${apiBaseUrl}/unlock-page`
 }
 

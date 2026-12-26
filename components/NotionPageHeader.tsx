@@ -5,7 +5,12 @@ import cs from 'classnames'
 import * as React from 'react'
 import { Header, Search, useNotionContext } from 'react-notion-x'
 
-import { isSearchEnabled, navigationLinks, navigationStyle } from '@/lib/config'
+import {
+  isSearchEnabled,
+  name,
+  navigationLinks,
+  navigationStyle
+} from '@/lib/config'
 import { useDarkMode } from '@/lib/use-dark-mode'
 import { useFontScale } from '@/lib/use-font-scale'
 
@@ -26,12 +31,19 @@ function ToggleThemeButton() {
   }, [toggleDarkMode])
 
   return (
-    <div
-      className={cs('breadcrumb', 'button', !hasMounted && styles.hidden)}
+    <button
+      type='button'
+      aria-label={isDarkMode ? '切换到浅色模式' : '切换到深色模式'}
+      className={cs(
+        styles.fontScaleButton,
+        'breadcrumb',
+        'button',
+        !hasMounted && styles.hidden
+      )}
       onClick={onToggleTheme}
     >
       {hasMounted && isDarkMode ? <IoMoonSharp /> : <IoSunnyOutline />}
-    </div>
+    </button>
   )
 }
 
@@ -90,27 +102,10 @@ export function NotionPageHeader({
   return (
     <header className='notion-header'>
       <div className='notion-nav-header'>
-        <div
-          className='breadcrumb button'
-          style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-        >
-          <a
-            href='/'
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              textDecoration: 'none',
-              color: 'inherit'
-            }}
-          >
-            <img
-              src='/logo.png'
-              alt='Logo'
-              style={{ width: '24px', height: '24px', borderRadius: '50%' }}
-            />
-          </a>
-        </div>
+        <a className={styles.brand} href='/' aria-label={name + ' 首页'}>
+          <img src='/logo.png' alt='' width={30} height={30} />
+          {name}
+        </a>
 
         <div className='notion-nav-header-rhs breadcrumbs'>
           {navigationLinks

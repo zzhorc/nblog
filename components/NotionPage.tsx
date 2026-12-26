@@ -19,6 +19,7 @@ import {
 } from '@/lib/collection-filter'
 import * as config from '@/lib/config'
 import { countArticleWords } from '@/lib/count-article-words'
+import { articleMode, findHtmlSlot } from '@/lib/html-article'
 import { mapImageUrl } from '@/lib/map-image-url'
 import { getCanonicalPageUrl, mapPageUrl } from '@/lib/map-page-url'
 import { searchNotion } from '@/lib/search-notion'
@@ -27,6 +28,7 @@ import { useDarkMode } from '@/lib/use-dark-mode'
 import { CollectionFilterProvider } from './CollectionFilter'
 import { FloatingTableOfContents } from './FloatingTableOfContents'
 import { Footer } from './Footer'
+import { HtmlArticle } from './HtmlArticle'
 import { Loading } from './Loading'
 import { NotionPageHeader } from './NotionPageHeader'
 import { Page404 } from './Page404'
@@ -153,17 +155,20 @@ function Tweet({ id }: { id: string }) {
   )
 }
 
+const updatedDate = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+})
+
 const propertyLastEditedTimeValue = (
-  { block, pageHeader }: any,
+  { block }: any,
   defaultFn: () => React.ReactNode
 ) => {
-  if (pageHeader && block?.last_edited_time) {
-    return `Last updated ${formatDate(block?.last_edited_time, {
-      month: 'long'
-    })}`
-  }
-
-  return defaultFn()
+  return block?.last_edited_time
+    ? `更新于 ${updatedDate.format(block.last_edited_time)}`
+    : defaultFn()
 }
 
 const propertyDateValue = (
@@ -206,6 +211,7 @@ export function NotionPage({
   const [unlockedPage, setUnlockedPage] = React.useState<{
     pageId: string
     recordMap: types.ExtendedRecordMap
+    html?: string | null
   }>()
 
   const unlockedRecordMap =
@@ -262,12 +268,40 @@ export function NotionPage({
   const isBlogPost =
     block?.type === 'page' && block?.parent_table === 'collection'
 
+  const mode =
+    !isLocked && block && activeRecordMap
+      ? articleMode(block, activeRecordMap)
+      : undefined
+  const standalone = mode === 'HTML'
+  const slot =
+    mode === '混合' ? findHtmlSlot(block!, activeRecordMap!) : undefined
+  const fullscreen =
+    standalone &&
+    getPageProperty<boolean>('全屏展示', block!, activeRecordMap!) === true
+  const htmlTitle = mode ? getBlockTitle(block!, activeRecordMap!) : ''
+  const unlockedHtml = unlockedRecordMap
+    ? (unlockedPage?.html ?? null)
+    : undefined
+  const embed = React.useMemo(
+    () =>
+      mode && pageId ? (
+        <HtmlArticle
+          key={pageId}
+          pageId={pageId}
+          title={htmlTitle}
+          fullscreen={fullscreen}
+          unlockedHtml={unlockedHtml}
+        />
+      ) : null,
+    [mode, pageId, htmlTitle, fullscreen, unlockedHtml]
+  )
+
   const articleWordCount = React.useMemo(
     () =>
-      isBlogPost && !isLocked && block && activeRecordMap
+      isBlogPost && !isLocked && !standalone && block && activeRecordMap
         ? countArticleWords(block, activeRecordMap)
         : 0,
-    [activeRecordMap, block, isBlogPost, isLocked]
+    [activeRecordMap, block, isBlogPost, isLocked, standalone]
   )
 
   const rendererComponents = React.useMemo<Partial<NotionComponents>>(() => {
@@ -277,7 +311,7 @@ export function NotionPage({
       return (
         <>
           <Collection {...props} />
-          {isArticleProperties && isBlogPost && !isLocked && (
+          {isArticleProperties && isBlogPost && !isLocked && !standalone && (
             <div
               className={styles.articleWordCount}
               aria-label={`全文字数 ${articleWordCount} 字`}
@@ -291,38 +325,51 @@ export function NotionPage({
 
     return {
       ...components,
+      Code: slot
+        ? (props: React.ComponentProps<typeof Code>) =>
+            props.block.id === slot ? embed : <Code {...props} />
+        : Code,
       Header: (props: React.ComponentProps<typeof NotionPageHeader>) => (
         <NotionPageHeader
           {...props}
           articleSearch={!!isBlogPost}
-          searchDisabled={isLocked}
+          searchDisabled={isLocked || standalone}
         />
       ),
       Collection: CollectionWithWordCount
     }
-  }, [articleWordCount, block?.id, components, isBlogPost, isLocked])
+  }, [
+    articleWordCount,
+    block?.id,
+    components,
+    isBlogPost,
+    isLocked,
+    standalone,
+    slot,
+    embed
+  ])
 
-  const showTableOfContents = !!isBlogPost && !isLocked
+  const showTableOfContents = !!isBlogPost && !isLocked && !standalone
   const minTableOfContentsItems = 3
 
   const pageAside = React.useMemo(
     () =>
-      !isLocked && activeRecordMap ? (
+      !isLocked && !standalone && activeRecordMap ? (
         <PageAside
           block={block!}
           recordMap={activeRecordMap}
           isBlogPost={isBlogPost}
         />
       ) : undefined,
-    [block, activeRecordMap, isBlogPost, isLocked]
+    [block, activeRecordMap, isBlogPost, isLocked, standalone]
   )
 
   const footer =
     isLocked && pageId ? (
       <PasswordGate
         pageId={pageId}
-        onUnlock={(unlockedMap) =>
-          setUnlockedPage({ pageId, recordMap: unlockedMap })
+        onUnlock={(unlockedMap, html) =>
+          setUnlockedPage({ pageId, recordMap: unlockedMap, html })
         }
       />
     ) : (
@@ -409,6 +456,7 @@ export function NotionPage({
 
   const socialDescription =
     getPageProperty<string>('Description', block, activeRecordMap) ||
+    getPageProperty<string>('summary', block, activeRecordMap) ||
     config.description
 
   return (
@@ -426,32 +474,37 @@ export function NotionPage({
       {isLiteMode && <BodyClassName className='notion-lite' />}
       {hasMounted && isDarkMode && <BodyClassName className='dark-mode' />}
 
-      <CollectionFilterProvider value={collectionFilterValue}>
-        <NotionRenderer
-          bodyClassName={cs(
-            styles.notion,
-            pageId === site.rootNotionPageId && 'index-page'
-          )}
-          darkMode={hasMounted && isDarkMode}
-          components={rendererComponents}
-          recordMap={filteredRecordMap!}
-          rootPageId={site.rootNotionPageId}
-          rootDomain={site.domain}
-          fullPage={!isLiteMode}
-          previewImages={!!activeRecordMap.preview_images}
-          showCollectionViewDropdown={false}
-          showTableOfContents={showTableOfContents}
-          minTableOfContentsItems={minTableOfContentsItems}
-          defaultPageIcon={config.defaultPageIcon}
-          defaultPageCover={config.defaultPageCover}
-          defaultPageCoverPosition={config.defaultPageCoverPosition}
-          mapPageUrl={siteMapPageUrl}
-          mapImageUrl={mapImageUrl}
-          searchNotion={config.isSearchEnabled ? searchNotion : undefined}
-          pageAside={pageAside}
-          footer={footer}
-        />
-      </CollectionFilterProvider>
+      {fullscreen ? (
+        embed
+      ) : (
+        <CollectionFilterProvider value={collectionFilterValue}>
+          <NotionRenderer
+            bodyClassName={cs(
+              styles.notion,
+              pageId === site.rootNotionPageId && 'index-page'
+            )}
+            darkMode={hasMounted && isDarkMode}
+            components={rendererComponents}
+            recordMap={filteredRecordMap!}
+            rootPageId={site.rootNotionPageId}
+            rootDomain={site.domain}
+            fullPage={!isLiteMode}
+            previewImages={!!activeRecordMap.preview_images}
+            showCollectionViewDropdown={false}
+            showTableOfContents={showTableOfContents}
+            minTableOfContentsItems={minTableOfContentsItems}
+            defaultPageIcon={config.defaultPageIcon}
+            defaultPageCover={config.defaultPageCover}
+            defaultPageCoverPosition={config.defaultPageCoverPosition}
+            mapPageUrl={siteMapPageUrl}
+            mapImageUrl={mapImageUrl}
+            searchNotion={config.isSearchEnabled ? searchNotion : undefined}
+            pageAside={pageAside}
+            pageFooter={slot ? null : embed}
+            footer={footer}
+          />
+        </CollectionFilterProvider>
+      )}
       {showTableOfContents && (
         <FloatingTableOfContents
           key={pageId}

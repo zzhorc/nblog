@@ -11,9 +11,9 @@ const createSafeLocalStorage = () => {
   // Mock localStorage for SSR
   return {
     getItem: () => null,
-    setItem: () => { },
-    removeItem: () => { },
-    clear: () => { },
+    setItem: () => {},
+    removeItem: () => {},
+    clear: () => {},
     key: () => null,
     length: 0
   }
