@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Notion attachment layout</title>
+<link rel="stylesheet" href="../node_modules/react-notion-x/src/styles.css">
+<link rel="stylesheet" href="../styles/global.css">
+<link rel="stylesheet" href="../styles/notion.css">
+<div class="notion-file" style="font-size: 18px">
+  <a class="notion-file-link" href="#download">
+    <span class="notion-file-icon">↓</span>
+    <div class="notion-file-info">
+      <div class="notion-file-title"></div>
+      <div class="notion-file-size">1.9 MB</div>
+    </div>
+  </a>
+</div>
+<script>
+  const file = document.querySelector('.notion-file')
+  const title = document.querySelector('.notion-file-title')
+  for (const width of [288, 346, 720]) {
+    file.style.width = width + 'px'
+    for (const caption of [
+      '互动网页版 · 解压后用浏览器打开 HTML，可按主题筛选和跳转月份',
+      'world' + '2026'.repeat(25) + '.zip'
+    ]) {
+      title.textContent = caption
+      if (getComputedStyle(file.firstElementChild).display !== 'flex' ||
+          file.scrollWidth > width || title.scrollWidth > title.clientWidth) {
+        throw new Error('Attachment overflows at ' + width + 'px: ' + caption)
+      }
+    }
+  }
+  document.body.dataset.layout = 'passed'
+</script>

@@ -39,6 +39,17 @@
   text-align: center;
 }
 
+/* Let long attachment captions shrink beside the icon and wrap inside the page. */
+.notion-file-info {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.notion-file-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .notion-asset-wrapper {
   margin-top: 1em;
   margin-bottom: 1em;

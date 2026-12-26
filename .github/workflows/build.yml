@@ -26,6 +26,12 @@ jobs:
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - run: pnpm test
 
+      - name: Check attachment layout in Chrome
+        if: matrix.node-version == '22.x'
+        run: |
+          google-chrome --headless --dump-dom "file://$PWD/tests/attachment-layout.html" > "$RUNNER_TEMP/layout.html"
+          grep -q '<body data-layout="passed"' "$RUNNER_TEMP/layout.html"
+
       # TODO Enable those lines below if you use a Redis cache, you'll also need to configure GitHub Repository Secrets
       # env:
       #   REDIS_HOST: ${{ secrets.REDIS_HOST }}
