@@ -183,14 +183,8 @@
 
 @media (max-width: 720px) {
   .root {
-    inset: auto 0 0;
-    display: flex;
-    align-items: flex-end;
-    height: var(--donation-dock-height);
-    padding: 0 0 var(--dock-bottom) max(16px, env(safe-area-inset-left));
+    inset: auto auto var(--dock-bottom) max(16px, env(safe-area-inset-left));
     transform: none;
-    border-top: 1px solid rgb(128 128 128 / 20%);
-    background: var(--bg-color, #fff);
   }
 
   .trigger {
@@ -206,7 +200,7 @@
   }
 
   .panel {
-    inset: auto auto calc(100% + 8px) max(16px, env(safe-area-inset-left));
+    inset: auto auto calc(100% + 8px) 0;
     width: min(304px, calc(100vw - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right))));
     max-height: calc(100dvh - var(--donation-dock-height) - max(16px, env(safe-area-inset-top)) - 8px);
     transform: none;
