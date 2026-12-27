@@ -187,10 +187,22 @@
     display: flex;
     align-items: flex-end;
     height: var(--donation-dock-height);
-    padding: 0 0 max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    padding: 0 0 var(--dock-bottom) max(16px, env(safe-area-inset-left));
     transform: none;
     border-top: 1px solid rgb(128 128 128 / 20%);
     background: var(--bg-color, #fff);
+  }
+
+  .trigger {
+    gap: 4px;
+    height: var(--dock-button-size);
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .trigger svg {
+    width: 16px;
+    height: 16px;
   }
 
   .panel {

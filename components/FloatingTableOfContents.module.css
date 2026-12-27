@@ -112,6 +112,17 @@
 
 @media (max-width: 720px) {
   .root {
+    bottom: var(--dock-bottom);
     z-index: 107;
+  }
+
+  .trigger {
+    width: var(--dock-button-size);
+    height: var(--dock-button-size);
+  }
+
+  .trigger svg {
+    width: 16px;
+    height: 16px;
   }
 }

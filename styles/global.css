@@ -63,8 +63,13 @@ body {
 }
 
 @media (max-width: 720px) {
+  #__next {
+    --dock-button-size: 40px;
+    --dock-bottom: max(6px, env(safe-area-inset-bottom));
+    --donation-dock-height: calc(var(--dock-button-size) + 6px + var(--dock-bottom));
+  }
+
   #__next:has([data-floating-donation]) {
-    --donation-dock-height: calc(56px + max(24px, env(safe-area-inset-bottom)));
     padding-bottom: var(--donation-dock-height);
   }
 }
