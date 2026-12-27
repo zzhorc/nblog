@@ -608,3 +608,15 @@
       transform 80ms ease;
   }
 }
+
+.diagram {
+  width: 100%;
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+.diagram img {
+  display: block;
+  margin: auto;
+  max-width: none;
+}

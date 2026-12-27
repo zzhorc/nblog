@@ -41,7 +41,7 @@ import styles from './styles.module.css'
 // dynamic imports for optional components
 // -----------------------------------------------------------------------------
 
-const Code = dynamic(() =>
+const HighlightedCode = dynamic(() =>
   import('react-notion-x/build/third-party/code').then(async (m) => {
     // add / remove any prism syntaxes here
     await Promise.allSettled([
@@ -111,6 +111,57 @@ const Code = dynamic(() =>
     return m.Code
   })
 )
+
+function Code(props: React.ComponentProps<typeof HighlightedCode>) {
+  const { block } = props
+  const language = block.properties?.language?.[0]?.[0]
+  if (language?.toLowerCase() !== 'mermaid') return <HighlightedCode {...props} />
+
+  return <MermaidDiagram {...props} />
+}
+
+function MermaidDiagram(props: React.ComponentProps<typeof HighlightedCode>) {
+  const { block } = props
+  const { recordMap, darkMode } = useNotionContext()
+  const source = getBlockTitle(block, recordMap)
+  const caption = block.properties.caption?.map(([text]) => text).join('')
+  const [image, setImage] = React.useState<string>()
+
+  React.useEffect(() => {
+    let cancelled = false
+    async function render() {
+      const { default: mermaid } = await import('mermaid')
+      if (cancelled) return
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        suppressErrorRendering: true,
+        theme: darkMode ? 'dark' : 'neutral',
+        htmlLabels: false,
+        flowchart: { useMaxWidth: false },
+        sequence: { useMaxWidth: false }
+      })
+      const { svg } = await mermaid.render(`diagram-${block.id}`, source)
+      if (!cancelled) setImage('data:image/svg+xml,' + encodeURIComponent(svg))
+    }
+    render().catch(() => {
+      if (!cancelled) setImage('')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [block.id, darkMode, source])
+
+  if (image === '') return <HighlightedCode {...props} />
+  if (!image) return <div role='status'>正在绘制图表…</div>
+
+  return (
+    <figure className={styles.diagram}>
+      <img src={image} alt={caption || 'Mermaid 图表'} />
+      {caption && <figcaption className='notion-asset-caption'>{caption}</figcaption>}
+    </figure>
+  )
+}
 
 const Collection = dynamic(() =>
   import('react-notion-x/build/third-party/collection').then(
